@@ -20,7 +20,7 @@ services:
         condition: service_healthy
     environment:
       REDISCLI_AUTH: $$(cat /run/secrets/redis_password)
-    image: cisagov/gatherer:v2.0.9
+    image: cisagov/gatherer:v3.0.3
     secrets:
       - source: cyhy_read_creds
         target: database_creds.yml
@@ -32,7 +32,7 @@ services:
         condition: service_healthy
     environment:
       REDISCLI_AUTH: $$(cat /run/secrets/redis_password)
-    image: cisagov/pshtt_reporter:v1.4.8
+    image: cisagov/pshtt_reporter:v2.0.1
     secrets:
       - source: scan_read_creds
         target: scan_read_creds.yml
@@ -75,7 +75,7 @@ services:
       # (and not just any credentials file that is present) is loaded.
       AWS_SDK_LOAD_CONFIG: 1
       REDISCLI_AUTH: $$(cat /run/secrets/redis_password)
-    image: cisagov/saver:v2.0.0
+    image: cisagov/saver:v3.0.1
     secrets:
       - source: aws_config
         target: aws_config
@@ -94,7 +94,7 @@ services:
       # (and not just any credentials file that is present) is loaded.
       AWS_SDK_LOAD_CONFIG: 1
       REDISCLI_AUTH: $$(cat /run/secrets/redis_password)
-    image: cisagov/scanner:1.4.0
+    image: cisagov/scanner:2.0.0
     secrets:
       - source: aws_config
         target: aws_config
@@ -111,7 +111,7 @@ services:
       # (and not just any credentials file that is present) is loaded.
       AWS_SDK_LOAD_CONFIG: 1
       REDISCLI_AUTH: $$(cat /run/secrets/redis_password)
-    image: cisagov/trustymail_reporter:v1.7.9
+    image: cisagov/trustymail_reporter:v2.0.1
     secrets:
       - source: aws_config
         target: aws_config
