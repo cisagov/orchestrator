@@ -18,24 +18,24 @@ services:
     depends_on:
       redis:
         condition: service_healthy
-    environment:
-      REDISCLI_AUTH: $$(cat /run/secrets/redis_password)
     image: cisagov/gatherer:v3.0.3
     secrets:
       - source: cyhy_read_creds
         target: database_creds.yml
+      - source: redis_password
+        target: redis_password
     volumes:
       - ./output:/home/cisa/shared
   pshtt_report:
     depends_on:
       redis:
         condition: service_healthy
-    environment:
-      REDISCLI_AUTH: $$(cat /run/secrets/redis_password)
     image: cisagov/pshtt_reporter:v2.0.1
     secrets:
       - source: scan_read_creds
         target: scan_read_creds.yml
+      - source: redis_password
+        target: redis_password
     volumes:
       - ./output:/home/cisa/shared
   redis:
@@ -79,11 +79,12 @@ services:
       # Setting this environment variable ensures that the config file
       # (and not just any credentials file that is present) is loaded.
       AWS_SDK_LOAD_CONFIG: 1
-      REDISCLI_AUTH: $$(cat /run/secrets/redis_password)
     image: cisagov/saver:v3.0.2
     secrets:
       - source: aws_config
         target: aws_config
+      - source: redis_password
+        target: redis_password
       - source: scan_write_creds
         target: scan_write_creds.yml
     volumes:
@@ -98,11 +99,12 @@ services:
       # Setting this environment variable ensures that the config file
       # (and not just any credentials file that is present) is loaded.
       AWS_SDK_LOAD_CONFIG: 1
-      REDISCLI_AUTH: $$(cat /run/secrets/redis_password)
     image: cisagov/scanner:2.0.0
     secrets:
       - source: aws_config
         target: aws_config
+      - source: redis_password
+        target: redis_password
     volumes:
       - ./output:/home/cisa/shared
   trustymail_report:
@@ -115,11 +117,12 @@ services:
       # Setting this environment variable ensures that the config file
       # (and not just any credentials file that is present) is loaded.
       AWS_SDK_LOAD_CONFIG: 1
-      REDISCLI_AUTH: $$(cat /run/secrets/redis_password)
     image: cisagov/trustymail_reporter:v2.0.1
     secrets:
       - source: aws_config
         target: aws_config
+      - source: redis_password
+        target: redis_password
       - source: scan_read_creds
         target: scan_read_creds.yml
     volumes:
