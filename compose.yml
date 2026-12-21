@@ -18,6 +18,13 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        REDISCLI_AUTH="$$(cat /run/secrets/redis_password)"
+        export REDISCLI_AUTH
+        exec ./scan.sh "$$@"
     image: cisagov/gatherer:v3.0.3
     secrets:
       - source: cyhy_read_creds
@@ -30,6 +37,13 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        REDISCLI_AUTH="$$(cat /run/secrets/redis_password)"
+        export REDISCLI_AUTH
+        exec ./report.sh "$$@"
     image: cisagov/pshtt_reporter:v2.0.1
     secrets:
       - source: scan_read_creds
@@ -73,6 +87,13 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        REDISCLI_AUTH="$$(cat /run/secrets/redis_password)"
+        export REDISCLI_AUTH
+        exec ./save_to_db.sh "$$@"
     environment:
       AWS_CONFIG_FILE: /run/secrets/aws_config
       AWS_PROFILE: elasticsearch
@@ -93,6 +114,13 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        REDISCLI_AUTH="$$(cat /run/secrets/redis_password)"
+        export REDISCLI_AUTH
+        exec ./scan.sh "$$@"
     environment:
       AWS_CONFIG_FILE: /run/secrets/aws_config
       AWS_PROFILE: lambda
@@ -111,6 +139,13 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        REDISCLI_AUTH="$$(cat /run/secrets/redis_password)"
+        export REDISCLI_AUTH
+        exec ./report.sh "$$@"
     environment:
       AWS_CONFIG_FILE: /run/secrets/aws_config
       AWS_PROFILE: elasticsearch
