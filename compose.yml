@@ -39,9 +39,6 @@ services:
     volumes:
       - ./output:/home/cisa/shared
   redis:
-    secrets:
-      - source: redis_password
-        target: redis_password
     command:
       - sh
       - -ec
@@ -70,6 +67,9 @@ services:
     #     # https://github.com/cisagov/ansible-role-admiral
     #     published: 6378
     #     target: 6379
+    secrets:
+      - source: redis_password
+        target: redis_password
   save:
     depends_on:
       redis:
