@@ -24,7 +24,7 @@ services:
       - |
         REDISCLI_AUTH="$$(cat /run/secrets/redis_password)"
         export REDISCLI_AUTH
-        exec ./scan.sh "$$@"
+        exec ./gather-domains.sh "$$@"
     image: cisagov/gatherer:v3.0.3
     secrets:
       - source: cyhy_read_creds
