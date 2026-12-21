@@ -45,6 +45,13 @@ database:
   uri: mongodb://<DB_USERNAME>:<DB_PASSWORD>@<DB_HOST>:<DB_PORT>/cyhy
 ```
 
+> [!IMPORTANT]
+> The `output` directory must exist before running the composition,
+> and the user with ID 2048 must be allowed to write to it. See the
+> [`cisagov/gatherer`
+> documentation](https://github.com/cisagov/gatherer#volumes) for more
+> details.
+
 ## Usage ##
 
 ```console
