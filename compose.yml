@@ -6,6 +6,8 @@ secrets:
     file: ./secrets/aws_config
   cyhy_read_creds:
     file: ./secrets/cyhy_read_creds.yml
+  redis_password:
+    file: ./secrets/redis_password
   scan_read_creds:
     file: ./secrets/scan_read_creds.yml
   scan_write_creds:
@@ -16,33 +18,59 @@ services:
     depends_on:
       redis:
         condition: service_healthy
-    image: cisagov/gatherer:v2.0.9
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        REDISCLI_AUTH="$$(cat /run/secrets/redis_password)"
+        export REDISCLI_AUTH
+        exec ./gather-domains.sh "$$@"
+    image: cisagov/gatherer:v3.0.3
     secrets:
       - source: cyhy_read_creds
         target: database_creds.yml
+      - source: redis_password
+        target: redis_password
     volumes:
       - ./output:/home/cisa/shared
   pshtt_report:
     depends_on:
       redis:
         condition: service_healthy
-    image: cisagov/pshtt_reporter:v1.4.8
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        REDISCLI_AUTH="$$(cat /run/secrets/redis_password)"
+        export REDISCLI_AUTH
+        exec ./report.sh "$$@"
+    image: cisagov/pshtt_reporter:v2.0.1
     secrets:
+      - source: redis_password
+        target: redis_password
       - source: scan_read_creds
         target: scan_read_creds.yml
     volumes:
       - ./output:/home/cisa/shared
   redis:
+    command:
+      - sh
+      - -ec
+      - |
+        password="$$(cat /run/secrets/redis_password)"
+        [ -n "$$password" ]
+        exec docker-entrypoint.sh redis-server --requirepass "$$password"
     healthcheck:
       test:
-        - CMD
-        - redis-cli
-        - ping
+        - CMD-SHELL
+        - >-
+          REDISCLI_AUTH="$$(cat /run/secrets/redis_password)"
+          redis-cli ping | grep -q PONG
       interval: 10s
       retries: 5
       start_period: 30s
       timeout: 5s
-    image: redis:alpine
+    image: redis:8.12.2-alpine3.23
     # ports:
     #   - host_ip: 127.0.0.1
     #     mode: host
@@ -52,20 +80,32 @@ services:
     #     # https://github.com/cisagov/ansible-role-admiral
     #     published: 6378
     #     target: 6379
+    secrets:
+      - source: redis_password
+        target: redis_password
   save:
     depends_on:
       redis:
         condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        REDISCLI_AUTH="$$(cat /run/secrets/redis_password)"
+        export REDISCLI_AUTH
+        exec ./save_to_db.sh "$$@"
     environment:
-      - AWS_CONFIG_FILE=/run/secrets/aws_config
-      - AWS_PROFILE=elasticsearch
+      AWS_CONFIG_FILE: /run/secrets/aws_config
+      AWS_PROFILE: elasticsearch
       # Setting this environment variable ensures that the config file
       # (and not just any credentials file that is present) is loaded.
-      - AWS_SDK_LOAD_CONFIG=1
-    image: cisagov/saver:v2.0.0
+      AWS_SDK_LOAD_CONFIG: 1
+    image: cisagov/saver:v3.0.2
     secrets:
       - source: aws_config
         target: aws_config
+      - source: redis_password
+        target: redis_password
       - source: scan_write_creds
         target: scan_write_creds.yml
     volumes:
@@ -74,32 +114,50 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        REDISCLI_AUTH="$$(cat /run/secrets/redis_password)"
+        export REDISCLI_AUTH
+        exec ./scan.sh "$$@"
     environment:
-      - AWS_CONFIG_FILE=/run/secrets/aws_config
-      - AWS_PROFILE=lambda
+      AWS_CONFIG_FILE: /run/secrets/aws_config
+      AWS_PROFILE: lambda
       # Setting this environment variable ensures that the config file
       # (and not just any credentials file that is present) is loaded.
-      - AWS_SDK_LOAD_CONFIG=1
-    image: cisagov/scanner:1.4.0
+      AWS_SDK_LOAD_CONFIG: 1
+    image: cisagov/scanner:2.0.0
     secrets:
       - source: aws_config
         target: aws_config
+      - source: redis_password
+        target: redis_password
     volumes:
       - ./output:/home/cisa/shared
   trustymail_report:
     depends_on:
       redis:
         condition: service_healthy
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        REDISCLI_AUTH="$$(cat /run/secrets/redis_password)"
+        export REDISCLI_AUTH
+        exec ./report.sh "$$@"
     environment:
-      - AWS_CONFIG_FILE=/run/secrets/aws_config
-      - AWS_PROFILE=elasticsearch
+      AWS_CONFIG_FILE: /run/secrets/aws_config
+      AWS_PROFILE: elasticsearch
       # Setting this environment variable ensures that the config file
       # (and not just any credentials file that is present) is loaded.
-      - AWS_SDK_LOAD_CONFIG=1
-    image: cisagov/trustymail_reporter:v1.7.9
+      AWS_SDK_LOAD_CONFIG: 1
+    image: cisagov/trustymail_reporter:v2.0.1
     secrets:
       - source: aws_config
         target: aws_config
+      - source: redis_password
+        target: redis_password
       - source: scan_read_creds
         target: scan_read_creds.yml
     volumes:
